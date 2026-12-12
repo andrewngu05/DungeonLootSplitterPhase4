@@ -1,0 +1,137 @@
+*{
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    margin: 16px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #3b2314;
+    background-color: #fdf0dc;
+}
+
+header{
+    margin-bottom: 16px;
+}
+
+h1{
+    color: #5c2e0e;
+}
+
+h2{
+    color: #b34700;
+    margin-top: 0;
+}
+
+.panel{
+    background-color: #fffaf2;
+    border: 1px solid #8b5a2b;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.field{
+    margin-bottom: 15px;
+}
+
+label{
+    display: block;
+    font-weight: bold;
+}
+
+input{
+    width: 100%;
+    font-size: 18px;
+    padding: 8px;
+}
+
+button{
+    font-size: 18px;
+    padding: 10px 20px;
+    color: #ffffff;
+    background-color: #b34700;
+    border: none;
+    cursor: pointer;
+}
+
+button:disabled{
+    background-color: #7a6a5c;
+    cursor: not-allowed;
+}
+
+.message{
+    min-height: 1.5em;
+    color: #9c2a00;
+    font-weight: bold;
+}
+
+#lootRows{
+    display: contents;
+}
+
+.loot-table{
+    display: grid;
+    grid-template-columns: minmax(4rem, 1fr) auto auto auto;
+    gap: 0.4rem;
+    align-items: center;
+}
+
+.loot-header{
+    font-weight: 600;
+    font-size: 14px;
+    border-bottom: 2px solid #8b5a2b;
+    padding-bottom: 0.25rem;
+}
+
+.loot-row{
+    display: contents;
+}
+
+.loot-cell{
+    padding: 0.25rem 0;
+    overflow-wrap: anywhere;
+}
+
+.loot-cell button{
+    width: 100%;
+    font-size: 14px;
+    padding: 6px 2px;
+    background-color: #6b3a1a;
+}
+
+.total-row{
+    margin-top: 16px;
+    font-weight: bold;
+}
+
+.split-results{
+    margin-top: 24px;
+}
+
+.reset-button{
+    color: #9c2a00;
+    background-color: #ffffff;
+    border: 2px solid #9c2a00;
+    margin-left: 8px;
+}
+
+.hidden{
+    display: none;
+}
+
+@media (min-width: 768px){
+    main{
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .panel{
+        margin-bottom: 0;
+    }
+
+    .reflection{
+        grid-column: span 2;
+    }
+}

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Dungeon Loot Splitter: add loot, see the running total and split it among the party.">
+    <meta name="author" content="Andrew Nguyen">
+    <title>Dungeon Loot Splitter</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/script.js" defer></script>
+</head>
+<body>
+    <header>
+        <h1>Dungeon Loot Splitter</h1>
+    </header>
+
+    <main>
+        <section class="panel">
+            <h2>Party Setup</h2>
+            <div class="field">
+                <label for="partySize">Number of Party Members:</label>
+                <input type="number" id="partySize" min="1" step="1">
+            </div>
+            <p id="partyMessage" class="message"></p>
+        </section>
+
+        <section class="panel">
+            <h2>Add Loot</h2>
+            <form id="lootForm" novalidate>
+                <div class="field">
+                    <label for="lootName">Loot Name:</label>
+                    <input type="text" id="lootName">
+                </div>
+                <div class="field">
+                    <label for="lootValue">Loot Value:</label>
+                    <input type="number" id="lootValue" min="0" step="0.01">
+                </div>
+                <div class="field">
+                    <label for="lootQuantity">Quantity:</label>
+                    <input type="number" id="lootQuantity" min="1" step="1" value="1">
+                </div>
+                <button type="submit" id="addLootButton">Add Loot</button> 
+            </form>
+            <p id="lootMessage" class="message"></p>
+        </section>
+
+        <section class="panel">
+            <h2>Loot List</h2>
+
+            <div id="noLootMessage">No loot added.</div>
+
+            <div class="loot-table hidden" id="lootTable">
+                <div class="loot-header">Name</div>
+                <div class="loot-header">Value</div>
+                <div class="loot-header">Quantity</div>
+                <div class="loot-header">Remove</div>
+
+                <div id="lootRows"></div>
+            </div>
+
+            <div class="total-row hidden" id="totalRow">
+                Total Loot: $<span id="totalLoot">0.00</span>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Split Loot</h2>
+            <button type="button" id="splitLootButton" disabled>Split Loot</button>
+            <button type="button" id="resetAllButton" class="reset-button">Reset All</button>
+
+            <div class="split-results hidden" id="splitResults">
+                <p>Total Loot: $<span id="splitTotal">0.00</span></p>
+                <p>Loot Per Party Member: $<span id="perMember">0.00</span></p>
+            </div>
+        </section>
+
+        <section class="panel reflection">
+            <h2>Logic Explanation</h2>
+            <p>
+                The program stores the loot array and party size in the memory now so when we refresh the page it gets erased.
+                With the localStorage it now keeps the data entered by users even when the page is refreshed. So the localStorage basically saves a 
+                copy of what the user has entered to later be used to in a way rebuild the state when the page loads next.
+            </p>
+
+            <p>
+                saveState() is used to put the loot array and the party size together in one object, and turns it into the string with JSON.stringify(), which is then
+                stored as one key. The state is called for when a change that is verified occurs right before updateUI() happens.
+            </p>
+            <p>
+                When the page is loaded restoreState() will run once. It will grab the saved string then uses JSON.parse() inside a try catch just incase there is an error so that 
+                the page doesn't crash, and then it will check the results. The value that is parsed has to be an object with a loot array, and for each loot it needs to follow the 
+                set parameters such as a name, a value that isn't negative and needs to be a whole number. If a party size isn't valid it will automatically go back to 1. If theres no 
+                saved or usable data the default will stay the same. Then the party size thats restored is put into the input.
+            </p>
+
+            <p>
+                The reason updateUI() runs after the data is restored because restoreState() will only get the state ready and it doesn't draw anything out. updateUI() is also the function
+                that calculates and loads everything thats why its called last so that it will show the restored loot, the totals and the split value without any clicks.
+            </p>
+
+            <p>
+                The "Reset All" will clear the loot array and sets the party size back to 1 and put it into the input again and removes the saved key as well with removeItem(). And it won't call saveState() because 
+                that would cause a key to be created again.
+            </p>
+
+        </section>
+    </main>
+
+</body>
+</html>
