@@ -1,6 +1,10 @@
 //This is the key that is used to save, get and remove the saved state in the localStorage
 const STORAGE_KEY = "lootSplitterState";
 
+
+const SERVER_URL = "https://goldtop.hopto.org";
+const STUDENT_ID = "andrewNguyen";
+
 //Array to store the loot
 let loot = [];
 let partySize = 1;
@@ -29,6 +33,9 @@ const splitResults = document.getElementById("splitResults");
 const splitTotal = document.getElementById("splitTotal");
 const perMember = document.getElementById("perMember");
 const resetButton = document.getElementById("resetAllButton");
+const syncButton = document.getElementById("syncButton");
+const loadButton = document.getElementById("loadButton");
+const serverMessage = document.getElementById("serverMessage");
 
 
 //using function to ensure that the code runs when ever the add button is pressed
@@ -199,6 +206,12 @@ function saveState(){
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function isValidLootItem(item){
+    return typeof item === "object" && item !== null && typeof item.name === "string" && item.name.trim() !== "" && 
+    typeof item.value === "number" && Number.isFinite(item.value) && item.value >= 0 && Number.isInteger(item.quantity) &&
+    item.quantity >= 1;
+}
+
 function restoreState(){
     const saved = localStorage.getItem(STORAGE_KEY);
 
@@ -214,8 +227,7 @@ function restoreState(){
                 for(let i = 0; i < parsed.loot.length; i++){
                     const item = parsed.loot[i];
 
-                    if(typeof item === "object" && item !== null && typeof item.name === "string" && item.name.trim() !== "" && 
-                    typeof item.value === "number" && Number.isFinite(item.value) && item.value >= 0 && Number.isInteger(item.quantity) && item.quantity >= 1){
+                    if(isValidLootItem(item)){
                         loot.push({name: item.name, value: item.value, quantity: item.quantity});
                     }
                 }
@@ -256,12 +268,120 @@ function resetAll(){
     updateUI();
 }
 
+//This will show a message right under the server buttons
+function showServerMessage(text, isSuccess){
+    serverMessage.textContent = text;
+
+    if(isSuccess){
+        serverMessage.classList.add("success");
+
+    }else{
+        serverMessage.classList.remove("success");
+    }
+}
+
+//This will send the state to the server and keep it unchanged
+function syncToServer(){
+    const payload = {
+        studentId: STUDENT_ID,
+        state: {
+            loot: loot, 
+            partySize: partySize
+        }
+    };
+
+    fetch(SERVER_URL + "/save/" + STUDENT_ID, {
+        method: "POST", 
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    })
+    .then(function(response){
+        //making sure that only 200 and 304 are accepted
+        if(response.status !== 200 && response.status !== 304){
+            throw new Error("Server responded with status " + response.status);
+        }
+        return response.json();
+    })
+    .then(function(data){
+        //Success message only comes up if the server states that it saved
+        if(typeof data === "object" && data !== null && data.status === "saved" && data.studentId === STUDENT_ID){
+            showServerMessage("Success: your state was saved to the server.", true);
+
+        }else{
+            showServerMessage("Error: the server sent back an unexpected response.", false);
+        }
+    })
+    .catch(function(error){
+        showServerMessage("Error: could not sync to the server.", false);
+    });
+}
+
+function loadFromServer(){
+    fetch(SERVER_URL + "/load/" + STUDENT_ID)
+    .then(function(response){
+        if(response.status !== 200 && response.status !== 304){
+            throw new Error("Server responded with status " + response.status);
+        }
+        return response.json();
+    })
+    .then(function(data){
+        if(typeof data !== "object" || data === null || data.studentId !== STUDENT_ID){
+            showServerMessage("Error: the server sent back invalid data.", false);
+
+        }else if(data.status === "empty"){
+            showServerMessage("The server has no saved data yet. Your current state was not changed.", false);
+
+        }else if(data.status === "loaded"){
+            const state = data.state;
+            let valid = typeof state === "object" && state !== null && Array.isArray(state.loot) && Number.isInteger(state.partySize) && state.partySize >= 1;
+
+            //Checking every loot item before it is assigned to the state
+            if(valid){
+                for(let i = 0; i < state.loot.length; i++){
+                    if(!isValidLootItem(state.loot[i])){
+                        valid = false;
+                    }
+                }
+            }
+
+            if(valid){
+                //creates a new array for loot from the items checked
+                const newLoot = [];
+                for(let i = 0; i < state.loot.length; i++){
+                    newLoot.push({name: state.loot[i].name, value: state.loot[i].value, quantity: state.loot[i].quantity});
+                }
+
+                loot = newLoot;
+                partySize = state.partySize;
+                partyInput.value = partySize;
+
+                saveState();
+                updateUI();
+                showServerMessage("Success: your state was loaded from the server.", true);
+
+            }else{
+                showServerMessage("Error: the server data was invalid, so your current state was not changed.", false);
+            }
+
+        }else{
+            showServerMessage("Error: the server sent back invalid data.", false);
+        }
+    })
+    .catch(function(error){
+        showServerMessage("Error: could not load from the server.", false);
+    });
+}
+
 
 //This will check to see when the button is clicked and will run the buttons program
 addButton.addEventListener("click", addLoot);
 splitButton.addEventListener("click", updateUI);
 partyInput.addEventListener("input", changePartySize);
 resetButton.addEventListener("click", resetAll);
+syncButton.addEventListener("click", syncToServer);
+loadButton.addEventListener("click", loadFromServer);
 
 //Restores the save, and then draws the page again
 restoreState();

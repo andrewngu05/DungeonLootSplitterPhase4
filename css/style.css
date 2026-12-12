@@ -116,6 +116,19 @@ button:disabled{
     margin-left: 8px;
 }
 
+.server-controls{
+    margin-top: 24px;
+}
+
+.server-controls button{
+    margin-right: 8px;
+    margin-bottom: 8px;
+}
+
+.message.success{
+    color: #2e6b1f;
+}
+
 .hidden{
     display: none;
 }
